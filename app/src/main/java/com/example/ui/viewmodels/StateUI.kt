@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -18,6 +19,20 @@ fun StateLoginScreen(
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
+    val event by viewModel.event.collectAsState(initial = UiEvent.Idle)
+
+    // Collect one-time side-effects from the ViewModel channel
+    LaunchedEffect(event) {
+        when (event) {
+                is UiEvent.Navigate -> {
+                    Toast.makeText(context, "Login Successful! Navigating...", Toast.LENGTH_SHORT).show()
+                }
+                is UiEvent.ShowSnackBar -> {
+                    Toast.makeText(context, (event as UiEvent.ShowSnackBar).message, Toast.LENGTH_SHORT).show()
+                }
+                else -> {}
+            }
+    }
 
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -38,7 +53,7 @@ fun StateLoginScreen(
 
             OutlinedTextField(
                 value = state.username,
-                onValueChange = { viewModel.updateUsername(it) },
+                onValueChange = { viewModel.onEvent(UiEvent.EnterUsername(it)) },
                 label = { Text("Username") },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isLoading
@@ -48,7 +63,7 @@ fun StateLoginScreen(
 
             OutlinedTextField(
                 value = state.password,
-                onValueChange = { viewModel.updatePassword(it) },
+                onValueChange = { viewModel.onEvent(UiEvent.EnterPassword(it)) },
                 label = { Text("Password") },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
@@ -61,16 +76,7 @@ fun StateLoginScreen(
                 CircularProgressIndicator()
             } else {
                 Button(
-                    onClick = {
-                        viewModel.signIn(
-                            onSuccess = {
-                                Toast.makeText(context, "Login Successful!", Toast.LENGTH_SHORT).show()
-                            },
-                            onError = { error ->
-                                Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    },
+                    onClick = { viewModel.onEvent(UiEvent.SignIn) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("LOG IN")

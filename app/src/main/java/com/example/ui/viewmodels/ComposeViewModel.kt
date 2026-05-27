@@ -43,7 +43,7 @@ class ComposeViewModel : ViewModel() {
             delay(2000)
             updateIsLoading(false)
 
-            if (username == "test" && password == "123") {
+            if (username == "ghj" && password == "ghj") {
                 onSuccess()
             } else {
                 onError("Invalid credentials.")

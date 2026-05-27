@@ -6,8 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.example.ui.ui.theme.UITheme
-import com.example.ui.viewmodels.ComposeLoginScreen
 import com.example.ui.viewmodels.ComposeViewModel
+import com.example.ui.viewmodels.StateLoginScreen
 import com.example.ui.viewmodels.StateViewModel
 
 class MainActivity : ComponentActivity() {
@@ -21,8 +21,8 @@ class MainActivity : ComponentActivity() {
             UITheme {
                 //LoginScreen()
                 //LoginScreenComposable2()
-                   ComposeLoginScreen(composeViewModel)
-                  //StateLoginScreen(stateViewModel)
+                  // ComposeLoginScreen(composeViewModel)
+                  StateLoginScreen(stateViewModel)
 
             }
         }
