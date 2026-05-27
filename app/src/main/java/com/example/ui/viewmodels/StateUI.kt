@@ -24,7 +24,7 @@ fun StateLoginScreen(
     // Collect one-time side-effects from the ViewModel channel
     LaunchedEffect(event) {
         when (event) {
-                is UiEvent.Navigate -> {
+                is UiEvent.Navigate.Home -> {
                     Toast.makeText(context, "Login Successful! Navigating...", Toast.LENGTH_SHORT).show()
                 }
                 is UiEvent.ShowSnackBar -> {
@@ -53,7 +53,7 @@ fun StateLoginScreen(
 
             OutlinedTextField(
                 value = state.username,
-                onValueChange = { viewModel.onEvent(UiEvent.EnterUsername(it)) },
+                onValueChange = { viewModel.onEvent(UiEvent.UserInput.EnterUsername(it)) },
                 label = { Text("Username") },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isLoading
@@ -63,7 +63,7 @@ fun StateLoginScreen(
 
             OutlinedTextField(
                 value = state.password,
-                onValueChange = { viewModel.onEvent(UiEvent.EnterPassword(it)) },
+                onValueChange = { viewModel.onEvent(UiEvent.UserInput.EnterPassword(it)) },
                 label = { Text("Password") },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
@@ -76,7 +76,7 @@ fun StateLoginScreen(
                 CircularProgressIndicator()
             } else {
                 Button(
-                    onClick = { viewModel.onEvent(UiEvent.SignIn) },
+                    onClick = { viewModel.onEvent(UiEvent.ButtonClick.SignIn) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("LOG IN")

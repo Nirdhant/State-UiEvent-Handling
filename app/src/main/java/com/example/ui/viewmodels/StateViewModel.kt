@@ -23,12 +23,20 @@ data class AuthScreenState(
     val isLoading: Boolean = false
 )
 
+//We have improved the viewmodel structure than before and all the uiEvent can be
+//handled from one place
 sealed class UiEvent {
     data object Idle: UiEvent()
-    data class EnterUsername(val value: String) : UiEvent()
-    data class EnterPassword(val value: String) : UiEvent()
-    data object SignIn : UiEvent()
-    data object Navigate : UiEvent()
+    sealed class UserInput {
+        data class EnterUsername(val value: String) : UiEvent()
+        data class EnterPassword(val value: String) : UiEvent()
+    }
+    sealed class Navigate{
+        data object Home : UiEvent()
+    }
+    sealed class ButtonClick{
+        data object SignIn : UiEvent()
+    }
     data class ShowSnackBar(val message: String) : UiEvent()
 }
 
@@ -45,13 +53,13 @@ class StateViewModel : ViewModel() {
 
     fun onEvent(event: UiEvent) {
         when (event) {
-            is UiEvent.EnterUsername -> {
+            is UiEvent.UserInput.EnterUsername -> {
                 _state.update { it.copy(username = event.value) }
             }
-            is UiEvent.EnterPassword -> {
+            is UiEvent.UserInput.EnterPassword -> {
                 _state.update { it.copy(password = event.value) }
             }
-            is UiEvent.SignIn -> {
+            is UiEvent.ButtonClick.SignIn -> {
                 signIn()
             }
             else -> {}
@@ -65,7 +73,7 @@ class StateViewModel : ViewModel() {
             _state.update { it.copy(isLoading = false) }
 
             if (_state.value.username == "ghj" && _state.value.password == "ghj") {
-                _event.send(UiEvent.Navigate)
+                _event.send(UiEvent.Navigate.Home)
             } else {
                 _event.send(UiEvent.ShowSnackBar("Invalid credentials."))
             }
